@@ -1,6 +1,6 @@
 const { SlashCommandBuilder, EmbedBuilder } = require('discord.js');
 const { Level, XPSettings } = require('../../models/');
-const { category } = require('../info/commands');
+const splitMessageIntoChunks = require('../../helpers/splitMessageIntoChunks');
 
 module.exports = {
     data: new SlashCommandBuilder()
@@ -53,7 +53,7 @@ module.exports = {
                 (e, index) => `#${index + 1} <@${e.userId}> (${e.totalXp} XP)`
             ).join(' • ');
 
-            const chunks = splitMessage(`**XP Leaderboard (Top ${limit})**\n${line}`);
+            const chunks = splitMessageIntoChunks(`**XP Leaderboard (Top ${limit})**\n${line}`);
             for (const chunk of chunks)
                 await interaction.followUp({ content: chunk, allowedMentions: { parse: [] } });
             return;
@@ -65,36 +65,41 @@ module.exports = {
         ).join('\n');
 
         if (type === 'embed') {
-            const embed = new EmbedBuilder()
-                .setColor(0x00ff00)
-                .setTitle(`XP Leaderboard (Top ${limit})`)
-                .setAuthor({
-                    name: interaction.guild.name,
-                    iconURL: interaction.guild.iconURL({ dynamic: true })
-                })
-                .setFooter({
-                    text: `Requested by ${interaction.user.username}`,
-                    iconURL: interaction.user.displayAvatarURL({ dynamic: true })
-                })
-                .setTimestamp();
-
-            // Split embed description if it exceeds 4096 chars
-            const chunks = splitMessage(leaderboardMessage, 4096);
-            embed.setDescription(chunks.shift());
-            await interaction.editReply({ embeds: [embed] });
-
-            // Send overflow chunks as follow-up embeds
-            for (const chunk of chunks) {
-                const overflowEmbed = new EmbedBuilder()
+            try {
+                const embed = new EmbedBuilder()
                     .setColor(0x00ff00)
-                    .setDescription(chunk);
-                await interaction.followUp({ embeds: [overflowEmbed] });
+                    .setTitle(`XP Leaderboard (Top ${limit})`)
+                    .setAuthor({
+                        name: interaction.guild.name,
+                        iconURL: interaction.guild.iconURL({ dynamic: true })
+                    })
+                    .setFooter({
+                        text: `Requested by ${interaction.user.username}`,
+                        iconURL: interaction.user.displayAvatarURL({ dynamic: true })
+                    })
+                    .setTimestamp();
+
+                // Split embed description if it exceeds 4096 chars
+                const chunks = splitMessageIntoChunks(leaderboardMessage, 4096);
+                embed.setDescription(chunks.shift());
+                await interaction.editReply({ embeds: [embed] });
+
+                // Send overflow chunks as follow-up embeds
+                for (const chunk of chunks) {
+                    const overflowEmbed = new EmbedBuilder()
+                        .setColor(0x00ff00)
+                        .setDescription(chunk);
+                    await interaction.followUp({ embeds: [overflowEmbed] });
+                }
+            } catch (error) {
+                console.error('Failed to create or send leaderboard embed:', error);
+                return interaction.editReply('I could not display the leaderboard embed. Please try again or choose another leaderboard format.');
             }
             return;
         }
 
         // Classic
-        const chunks = splitMessage(`**XP Leaderboard (Top ${limit})**\n\n${leaderboardMessage}`);
+        const chunks = splitMessageIntoChunks(`**XP Leaderboard (Top ${limit})**\n\n${leaderboardMessage}`);
         for (const [i, chunk] of chunks.entries()) {
             if (i === 0)
                 await interaction.editReply({ content: chunk, allowedMentions: { parse: [] } });
@@ -103,21 +108,3 @@ module.exports = {
         }
     },
 };
-
-// Utility to split long messages safely
-function splitMessage(text, maxLength = 2000) {
-    const chunks = [];
-    while (text.length > 0) {
-        if (text.length <= maxLength) {
-            chunks.push(text);
-            break;
-        }
-        // Split at nearest newline to avoid mid-word cuts
-        let slice = text.slice(0, maxLength);
-        const lastNewline = slice.lastIndexOf('\n');
-        if (lastNewline > 0) slice = slice.slice(0, lastNewline);
-        chunks.push(slice);
-        text = text.slice(slice.length);
-    }
-    return chunks;
-}

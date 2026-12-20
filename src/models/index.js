@@ -17,7 +17,22 @@ const XPIgnoredChannels = require('./xpIgnoredChannels')(sequelize, Sequelize);
 const Birthday = require('./birthday')(sequelize, Sequelize);
 const CommandToggle = require('./commandToggle')(sequelize, Sequelize);
 
-// Export centralized library of models
+const modelsToSync = [
+    Guild,
+    Giveaway,
+    Question,
+    Application,
+    StaffRoles,
+    CustomRoles,
+    Embed,
+    Level,
+    LevelRoles,
+    XPSettings,
+    XPIgnoredChannels,
+    Birthday,
+    CommandToggle,
+];
+
 module.exports = {
     sequelize,
     Sequelize,
@@ -34,5 +49,6 @@ module.exports = {
     XPSettings,
     XPIgnoredChannels,
     Birthday,
-    CommandToggle
+    CommandToggle,
+    modelsToSync,
 };

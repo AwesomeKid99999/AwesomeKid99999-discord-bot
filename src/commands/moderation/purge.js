@@ -1,4 +1,5 @@
 const { SlashCommandBuilder, PermissionsBitField } = require('discord.js');
+const { hasPermissions } = require('../../helpers/permissions');
 const wait = require('node:timers/promises').setTimeout;
 
 module.exports = {
@@ -20,10 +21,10 @@ module.exports = {
 		const botMember = interaction.guild.members.cache.get(interaction.client.user.id);
 
 		// Check Permissions
-		if (!interaction.member.permissions.has(PermissionsBitField.Flags.ManageMessages)) {
+		if (!hasPermissions(interaction.member.permissions, PermissionsBitField.Flags.ManageMessages)) {
 			return interaction.editReply(':warning: You do not have permission to delete messages.');
 		}
-		if (!botMember.permissions.has(PermissionsBitField.Flags.ManageMessages)) {
+		if (!hasPermissions(botMember.permissions, PermissionsBitField.Flags.ManageMessages)) {
 			return interaction.editReply(':warning: I do not have permission to delete messages.');
 		}
 

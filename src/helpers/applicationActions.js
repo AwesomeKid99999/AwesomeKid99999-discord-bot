@@ -1,5 +1,6 @@
 const {Guild, Application, Question, StaffRoles, Embed } = require("../models/");
 const { PermissionsBitField, AttachmentBuilder } = require("discord.js");
+const { hasPermissions, hasRoleOrPermission } = require('./permissions');
 const fs = require("fs");
 
 
@@ -27,19 +28,14 @@ async function acceptApplication(interaction, userId, reason = null, serverId, a
     const staffRoleIds = staffRoles.map((role) => role.roleId);
 
     // Permission check
-    if (
-        !interaction.member.roles.cache.some((role) => staffRoleIds.includes(role.id)) &&
-        !interaction.member.permissions.has(PermissionsBitField.Flags.ManageGuild)
-    ) {
+    if (!hasRoleOrPermission(interaction.member, staffRoleIds, PermissionsBitField.Flags.ManageGuild)) {
         return await interaction.editReply({
             content: 'Sorry, you do not have permission to run this command.',
         });
     }
 
     // Permission check
-    if (
-        !interaction.member.permissions.has(PermissionsBitField.Flags.ManageRoles)
-    ) {
+    if (!hasPermissions(interaction.member.permissions, PermissionsBitField.Flags.ManageRoles)) {
         return await interaction.editReply({
             content: 'Sorry, you do not have permission to manage roles, so you cannot process applications.',
         });
@@ -174,19 +170,14 @@ async function denyApplication(interaction, userId, reason = null, serverId, app
     const staffRoleIds = staffRoles.map((role) => role.roleId);
 
     // Permission check
-    if (
-        !interaction.member.roles.cache.some((role) => staffRoleIds.includes(role.id)) &&
-        !interaction.member.permissions.has(PermissionsBitField.Flags.ManageGuild)
-    ) {
+    if (!hasRoleOrPermission(interaction.member, staffRoleIds, PermissionsBitField.Flags.ManageGuild)) {
         return await interaction.editReply({
             content: 'Sorry, you do not have permission to run this command.',
         });
     }
 
     // Permission check
-    if (
-        !interaction.member.permissions.has(PermissionsBitField.Flags.ManageRoles)
-    ) {
+    if (!hasPermissions(interaction.member.permissions, PermissionsBitField.Flags.ManageRoles)) {
         return await interaction.editReply({
             content: 'Sorry, you do not have permission to manage roles, so you cannot process applications.',
         });

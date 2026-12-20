@@ -1,4 +1,5 @@
 const { SlashCommandBuilder, PermissionsBitField } = require('discord.js');
+const { hasPermissions, hasRoleOrPermission } = require('../../helpers/permissions');
 const {Guild, StaffRoles} = require("../../models/");
 
 module.exports = {
@@ -37,13 +38,13 @@ module.exports = {
 
 
 			if (!target) {
-				if (!interaction.member.permissions.has(PermissionsBitField.Flags.ManageRoles) && !interaction.member.roles.cache.some((role) => staffRoleIds.includes(role.id))) {
+				if (!hasRoleOrPermission(interaction.member, staffRoleIds, PermissionsBitField.Flags.ManageRoles)) {
 					return await interaction.reply( ':x: You do not have permission to mute members.');
 				}
 				return await interaction.reply(`You cannot mute **${target.tag}** because they are not in the server.`);
 			}
 			
-			if (!interaction.member.permissions.has(PermissionsBitField.Flags.ManageRoles) && !interaction.member.roles.cache.some((role) => staffRoleIds.includes(role.id))) {
+			if (!hasRoleOrPermission(interaction.member, staffRoleIds, PermissionsBitField.Flags.ManageRoles)) {
 				return await interaction.reply(':x: You do not have permission to mute members.');
 			}
 
@@ -61,7 +62,7 @@ module.exports = {
 			if (target === botMember) {
 				return await interaction.reply('Please don\'t mute me :sob:');
 			}
-			if (!botMember.permissions.has(PermissionsBitField.Flags.ManageRoles)) {
+			if (!hasPermissions(botMember.permissions, PermissionsBitField.Flags.ManageRoles)) {
 				return await interaction.reply(':warning: I do not have permission to mute members.');
 				
 			}

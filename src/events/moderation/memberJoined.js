@@ -1,5 +1,5 @@
 const {Guild, Embed} = require('../../models/')
-const {EmbedBuilder} = require("discord.js");
+const buildStoredEmbed = require('../../helpers/buildStoredEmbed');
 
 module.exports = {
     name: 'guildMemberAdd',
@@ -43,53 +43,7 @@ module.exports = {
                 return await welcomeChannel.send('The embed associated with the welcome message is not active.');
             }
 
-            const embed = new EmbedBuilder()
-                .setAuthor({
-                    name: welcomeEmbed.authorText ? welcomeEmbed.authorText
-                        .replace('{user}', `<@${member.user.id}>`)
-                        .replace('{username}', member.user.username)
-                        .replace('{tag}', member.user.tag)
-                        .replace('{server}', member.guild.name)
-                        .replace('{server_members}', member.guild.memberCount) : null,
-                    iconURL: welcomeEmbed.authorImage
-                        .replace('{user_avatar}', member.user.displayAvatarURL({ dynamic: true }))
-                        .replace('{server_avatar}', member.guild.iconURL({ dynamic: true })) || null
-                })
-                .setTitle(welcomeEmbed.title ? welcomeEmbed.title
-                        .replace('{user}', `<@${member.user.id}>`)
-                        .replace('{username}', member.user.username)
-                        .replace('{tag}', member.user.tag)
-                        .replace('{server}', member.guild.name)
-                        .replace('{server_members}', member.guild.memberCount)
-                    : null)
-                .setDescription(welcomeEmbed.description ? welcomeEmbed.description
-                        .replace('{user}', `<@${member.user.id}>`)
-                        .replace('{username}', member.user.username)
-                        .replace('{tag}', member.user.tag)
-                        .replace('{server}', member.guild.name)
-                        .replace('{server_members}', member.guild.memberCount)
-                    : null)
-                .setThumbnail(welcomeEmbed.thumbnail === "{user_avatar}" ? member.user.displayAvatarURL({ dynamic: true }) :
-                    welcomeEmbed.thumbnail === "{server_avatar}" ? member.guild.iconURL({ dynamic: true }) :
-                        welcomeEmbed.thumbnail || null) // Handling thumbnail for both user avatar and server avatar placeholders
-                .setFooter({
-                    text: welcomeEmbed.footerText ? welcomeEmbed.footerText
-                            .replace('{user}', `<@${member.user.id}>`)
-                            .replace('{username}', member.user.username)
-                            .replace('{tag}', member.user.tag)
-                            .replace('{server}', member.guild.name)
-                            .replace('{server_members}', member.guild.memberCount)
-                        : null,
-                    iconURL: welcomeEmbed.footerImage === "{user_avatar}" ? member.user.displayAvatarURL({ dynamic: true }) :
-                        welcomeEmbed.footerImage === "{server_avatar}" ? member.guild.iconURL({ dynamic: true }) :
-                            (welcomeEmbed.footerImage || null)
-                })
-                .setColor(welcomeEmbed.color || null)
-                .setImage(welcomeEmbed.image === "{user_avatar}" ? member.user.displayAvatarURL({ dynamic: true }) :
-                    welcomeEmbed.image === "{server_avatar}" ? member.guild.iconURL({ dynamic: true }) :
-                        welcomeEmbed.image || null); // Handling image for both user avatar and server avatar placeholders
-
-            if (welcomeEmbed.timestamp) embed.setTimestamp();
+            const embed = buildStoredEmbed(welcomeEmbed, { user: member.user, guild: member.guild });
 
             return await welcomeChannel.send({ embeds: [embed] });
         }
@@ -115,49 +69,7 @@ module.exports = {
                 .replace('{user_avatar}', member.user.displayAvatarURL({ dynamic: true }))
                 .replace('{server_avatar}', member.guild.iconURL({ dynamic: true }))
                 .replace('{server_members}', member.guild.memberCount);
-            const embed = new EmbedBuilder()
-                .setAuthor({
-                    name: welcomeEmbed.authorText ? welcomeEmbed.authorText
-                            .replace('{user}', `<@${member.user.id}>`)
-                            .replace('{username}', member.user.username)
-                            .replace('{tag}', member.user.tag)
-                            .replace('{server}', member.guild.name)
-                            .replace('{server_members}', member.guild.memberCount): null,
-                    iconURL: welcomeEmbed.authorImage
-                        .replace('{user_avatar}', member.user.displayAvatarURL({ dynamic: true }))
-                        .replace('{server_avatar}', member.guild.iconURL({ dynamic: true })) || null
-                })
-                .setTitle(welcomeEmbed.title ? welcomeEmbed.title
-                        .replace('{user}', `<@${member.user.id}>`)
-                        .replace('{username}', member.user.username)
-                        .replace('{tag}', member.user.tag)
-                        .replace('{server}', member.guild.name)
-                        .replace('{server_members}', member.guild.memberCount): null)
-                .setDescription(welcomeEmbed.description ? welcomeEmbed.description
-                        .replace('{user}', `<@${member.user.id}>`)
-                        .replace('{username}', member.user.username)
-                        .replace('{tag}', member.user.tag)
-                        .replace('{server}', member.guild.name)
-                        .replace('{server_members}', member.guild.memberCount) : null)
-                .setThumbnail(welcomeEmbed.thumbnail === "{user_avatar}" ? member.user.displayAvatarURL({ dynamic: true }) :
-                    welcomeEmbed.thumbnail === "{server_avatar}" ? member.guild.iconURL({ dynamic: true }) :
-                        welcomeEmbed.thumbnail || null)
-                .setFooter({
-                    text: welcomeEmbed.footerText ? welcomeEmbed.footerText
-                        .replace('{user}', `<@${member.user.id}>`)
-                        .replace('{username}', member.user.username)
-                        .replace('{tag}', member.user.tag)
-                        .replace('{server}', member.guild.name)
-                        .replace('{server_members}', member.guild.memberCount): null,
-                    iconURL: welcomeEmbed.footerImage === "{user_avatar}" ? member.user.displayAvatarURL({ dynamic: true }) :
-                        welcomeEmbed.footerImage === "{server_avatar}" ? member.guild.iconURL({ dynamic: true }) :
-                            (welcomeEmbed.footerImage || null)
-                })
-                .setColor(welcomeEmbed.color || null)
-                .setImage(welcomeEmbed.image === "{user_avatar}" ? member.user.displayAvatarURL({ dynamic: true }) :
-                    welcomeEmbed.image === "{server_avatar}" ? member.guild.iconURL({ dynamic: true }) :
-                        welcomeEmbed.image || null);
-            if (welcomeEmbed.timestamp) embed.setTimestamp();
+            const embed = buildStoredEmbed(welcomeEmbed, { user: member.user, guild: member.guild });
 
 
                 if (!welcomeEmbed.isActive) {

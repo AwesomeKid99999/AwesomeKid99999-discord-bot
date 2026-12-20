@@ -150,9 +150,14 @@ Format notes:
 
 - Version 2026.1.15.1 - Changed some datatypes in database
 
+- Version 2026.12.20
+  - Refactored command and event loading, centralized shared permission, embed, announcement, and message-formatting helpers, and split the role and XP handlers into smaller modules.
+  - Added `/bugreport` with a configurable destination channel, and improved message-edit logging for uncached messages. When Discord does not provide the previous message content, the log now says it is unavailable.
+  - Removed unused dependencies and `/generaterobux`. Added the Node.js test runner and regression tests, and updated the setup and command documentation.
+
 ---
 
-### Command index snapshot (as of 2026-1-15)
+### Command index snapshot (as of 2026-12-20)
 
 This snapshot lists all currently implemented commands by category for quick reference. For full details and parameters, see `docs/COMMANDS.md`.
 
@@ -162,7 +167,7 @@ This snapshot lists all currently implemented commands by category for quick ref
 
 • Fun (14): `/beep`, `/button`, `/count`, `/count_to_three`, `/giveaway start`, `/giveaway edit`, `/giveaway end`, `/giveaway reroll`, `/hello`, `/log`, `/message`, `/poll`, `/say`, `/toggle_memes`
 
-• Info (8): `/commands`, `/help`, `/info bot`, `/info server`, `/info user`, `/repository`, `/setup`, `/website`
+• Info (9): `/bugreport`, `/commands`, `/help`, `/info bot`, `/info server`, `/info user`, `/repository`, `/setup`, `/website`
 
 • Leveling (12): `/leaderboard`, `/rank`, `/xp add`, `/xp remove`, `/xp set`, `/xp reset user`, `/xp reset server`, `/xp settings change`, `/xp settings view`, `/xp ignored_channels add`, `/xp ignored_channels remove`, `/xp ignored_channels list`
 
@@ -170,7 +175,7 @@ This snapshot lists all currently implemented commands by category for quick ref
 
 • Moderation (25): `/ban`, `/kick`, `/messagelogchannel`, `/mute`, `/purge`, `/unban`, `/unmute`, `/role add`, `/role remove`, `/role create`, `/role delete`, `/role mute`, `/role custom create`, `/role custom delete`, `/role custom list`, `/role custom add`, `/role custom remove`, `/role staff create`, `/role staff delete`, `/role staff list`, `/role staff add`, `/role staff remove`, `/role level create`, `/role level delete`, `/role level list`
 
-• Roblox (2): `/generaterobux`, `/robloxinfo`
+• Roblox (1): `/robloxinfo`
 
 • Server Announcements (6): `/leave channel`, `/leave message`, `/leave test`, `/welcome channel`, `/welcome message`, `/welcome test`
 

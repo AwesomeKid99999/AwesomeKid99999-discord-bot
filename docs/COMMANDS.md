@@ -338,7 +338,7 @@ Set the welcome message and/or embed.
 
 ### `/welcome test`
 Test the welcome message configuration.
-- **Permission Required:** Manage Messages
+- **Permission Required:** Manage Server
 - **Prerequisite:** Welcome message or embed must be configured
 
 ### `/leave channel [channel]`
@@ -357,7 +357,7 @@ Set the leave message and/or embed.
 
 ### `/leave test`
 Test the leave message configuration.
-- **Permission Required:** Manage Messages
+- **Permission Required:** Manage Server
 - **Prerequisite:** Leave message or embed must be configured
 
 ---
@@ -680,6 +680,15 @@ View the bot setup guide.
 View the bot owner's website.
 - **Permission Required:** None
 
+### `/bugreport <summary> <description> [steps]`
+Submit a bug report to the bot developers.
+- **Permission Required:** None
+- **Parameters:**
+  - `<summary>` (required) - A short title describing the bug
+  - `<description>` (required) - What happened and what you expected
+  - `[steps]` (optional) - Steps to reproduce the bug
+- **Setup:** Configure `BUG_REPORT_CHANNEL_ID` in the bot's `.env` file. The bot needs View Channel, Send Messages, and Embed Links permissions in that channel.
+
 ---
 
 ## 🔧 Utility Commands
@@ -809,11 +818,6 @@ Get information about a Roblox user.
 - **Permission Required:** None
 - **Parameters:**
   - `<id>` (required) - The Roblox user ID
-
-### `/generaterobux`
-Fun fake Robux generator (joke command).
-- **Permission Required:** None
-- **Note:** This is a joke command and doesn't actually generate Robux!
 
 ---
 

@@ -53,7 +53,7 @@ Staff roles grant access to staff-only commands and features (like managing appl
 
 ## Welcome/Leave Announcements Setup
 
-**Required Permissions:** Manage Server
+**Required Permissions:** Manage Server (for configuring and testing messages)
 
 1. Set announcement channels:
    - Welcome: `/welcome channel [channel]`

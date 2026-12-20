@@ -1,4 +1,6 @@
 const { SlashCommandBuilder, PermissionsBitField, ActionRowBuilder, ButtonBuilder, ButtonStyle, AttachmentBuilder } = require('discord.js');
+const buildStoredEmbed = require('../../helpers/buildStoredEmbed');
+const { hasPermissions } = require('../../helpers/permissions');
 const {Question, Application, Guild, StaffRoles, Embed} = require('../../models')
 const fs = require('fs');
 const {acceptApplication, denyApplication} = require("../../helpers/applicationActions"); // Required to work with file system
@@ -260,55 +262,26 @@ module.exports = {
 
                     // Send embed if it exists
                     if (question.QuestionEmbedId) {
-                        const embed = await Embed.findOne({ where: { id: question.QuestionEmbedId } });
-                        if (embed && embed.isActive) {
-                            const { EmbedBuilder } = require('discord.js');
-                            const questionEmbed = new EmbedBuilder()
-                                .setAuthor({
-                                    name: embed.authorText ? embed.authorText
-                                        .replace('{user}', `<@${user.id}>`)
-                                        .replace('{username}', user.username)
-                                        .replace('{tag}', user.tag)
-                                        .replace('{server}', interaction.guild.name)
-                                        .replace('{server_members}', interaction.guild.memberCount): null,
-                                    iconURL: embed.authorImage ? embed.authorImage
-                                        .replace('{user_avatar}', user.displayAvatarURL({ dynamic: true }))
-                                        .replace('{server_avatar}', interaction.guild.iconURL({ dynamic: true })) : null
-                                })
-                                .setTitle(embed.title ? embed.title
-                                    .replace('{user}', `<@${user.id}>`)
-                                    .replace('{username}', user.username)
-                                    .replace('{tag}', user.tag)
-                                    .replace('{server}', interaction.guild.name)
-                                    .replace('{server_members}', interaction.guild.memberCount): null)
-                                .setDescription(embed.description ? embed.description
-                                    .replace('{user}', `<@${user.id}>`)
-                                    .replace('{username}', user.username)
-                                    .replace('{tag}', user.tag)
-                                    .replace('{server}', interaction.guild.name)
-                                    .replace('{server_members}', interaction.guild.memberCount): null)
-                                .setThumbnail(embed.thumbnail === "{user_avatar}" ? user.displayAvatarURL({ dynamic: true }) :
-                                    embed.thumbnail === "{server_avatar}" ? interaction.guild.iconURL({ dynamic: true }) :
-                                        embed.thumbnail || null)
-                                .setFooter({
-                                    text: embed.footerText ? embed.footerText
-                                        .replace('{user}', `<@${user.id}>`)
-                                        .replace('{username}', user.username)
-                                        .replace('{tag}', user.tag)
-                                        .replace('{server}', interaction.guild.name)
-                                        .replace('{server_members}', interaction.guild.memberCount): null,
-                                    iconURL: embed.footerImage === "{user_avatar}" ? user.displayAvatarURL({ dynamic: true }) :
-                                        embed.footerImage === "{server_avatar}" ? interaction.guild.iconURL({ dynamic: true }) :
-                                            (embed.footerImage || null)
-                                })
-                                .setColor(embed.color || null)
-                                .setImage(embed.image === "{user_avatar}" ? user.displayAvatarURL({ dynamic: true }) :
-                                    embed.image === "{server_avatar}" ? interaction.guild.iconURL({ dynamic: true }) :
-                                        embed.image || null);
+                        let embed;
+                        let embedLoadFailed = false;
+                        try {
+                            embed = await Embed.findOne({ where: { id: question.QuestionEmbedId } });
+                            if (embed?.isActive) {
+                                const questionEmbed = buildStoredEmbed(embed, { user, guild: interaction.guild });
+                                await applicationChannel.send({ embeds: [questionEmbed] });
+                            }
+                        } catch (error) {
+                            console.error(`Failed to load embed for application question ${question.questionNumber}:`, error);
+                            embedLoadFailed = true;
+                        }
 
-                            if (embed.timestamp) questionEmbed.setTimestamp();
-
-                            await applicationChannel.send({ embeds: [questionEmbed] });
+                        if (embedLoadFailed || !embed || !embed.isActive) {
+                            if (!embedLoadFailed) {
+                                console.warn(`Embed ${question.QuestionEmbedId} is missing or inactive for application question ${question.questionNumber}.`);
+                            }
+                            await applicationChannel.send(
+                                `⚠️ I couldn't load the embed for Question ${question.questionNumber}. Please contact staff if you need help; you can continue your application.`,
+                            );
                         }
                     }
 
@@ -337,7 +310,7 @@ module.exports = {
                         let questionDisplay = questionText;
                         if (question.QuestionEmbedId) {
                             const embed = await Embed.findOne({ where: { id: question.QuestionEmbedId } });
-                            questionDisplay += ` [embed: ${embed.embedName}]`;
+                            questionDisplay += embed ? ` [embed: ${embed.embedName}]` : ' [embed unavailable]';
                         }
                         if (question.questionImage) {
                             questionDisplay += ` [image: ${question.questionImage}]`;
@@ -573,13 +546,13 @@ module.exports = {
 
 
 
-            if (!interaction.member.permissions.has(PermissionsBitField.Flags.ManageChannels)) {
+            if (!hasPermissions(interaction.member.permissions, PermissionsBitField.Flags.ManageChannels)) {
                 return interaction.reply(':x: You do not have permission to manage channels.');
 
             }
 
             const botMember = interaction.guild.members.cache.get(interaction.client.user.id);
-            if (!botMember.permissions.has(PermissionsBitField.Flags.ManageChannels)) {
+            if (!hasPermissions(botMember.permissions, PermissionsBitField.Flags.ManageChannels)) {
                 return interaction.reply(':warning: I do not have permission to manage channels.');
 
             }
@@ -610,7 +583,7 @@ module.exports = {
                 });
             }
 
-            if (!interaction.member.permissions.has(PermissionsBitField.Flags.ManageGuild)) {
+            if (!hasPermissions(interaction.member.permissions, PermissionsBitField.Flags.ManageGuild)) {
                 return interaction.reply(':x: You do not have permission to manage the server.');
             }
 

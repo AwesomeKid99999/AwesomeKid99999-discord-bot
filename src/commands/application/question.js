@@ -1,4 +1,5 @@
 const { SlashCommandBuilder, PermissionsBitField} = require('discord.js');
+const { hasRoleOrPermission } = require('../../helpers/permissions');
 const { Guild, Question, Embed, Application} = require("../../models");
 
 module.exports = {
@@ -107,10 +108,7 @@ module.exports = {
             }
 
             // Permission check
-            if (
-                !interaction.member.roles.cache.some((role) => role.id === guild.staffRoleId) &&
-                !interaction.member.permissions.has(PermissionsBitField.Flags.ManageGuild)
-            ) {
+            if (!hasRoleOrPermission(interaction.member, [guild.staffRoleId], PermissionsBitField.Flags.ManageGuild)) {
                 return await interaction.reply({
                     content: 'Sorry, you do not have permission to run this command.',
                     ephemeral: true,
@@ -185,10 +183,7 @@ module.exports = {
             }
 
             // Permission check
-            if (
-                !interaction.member.roles.cache.some((role) => role.id === guild.staffRoleId) &&
-                !interaction.member.permissions.has(PermissionsBitField.Flags.ManageGuild)
-            ) {
+            if (!hasRoleOrPermission(interaction.member, [guild.staffRoleId], PermissionsBitField.Flags.ManageGuild)) {
                 return await interaction.reply({
                     content: 'Sorry, you do not have permission to run this command.',
                     ephemeral: true,
@@ -267,10 +262,7 @@ module.exports = {
             }
 
             // Permission check
-            if (
-                !interaction.member.roles.cache.some((role) => role.id === guild.staffRoleId) &&
-                !interaction.member.permissions.has(PermissionsBitField.Flags.ManageGuild)
-            ) {
+            if (!hasRoleOrPermission(interaction.member, [guild.staffRoleId], PermissionsBitField.Flags.ManageGuild)) {
                 return await interaction.reply({
                     content: 'Sorry, you do not have permission to run this command.',
                     ephemeral: true,
@@ -323,9 +315,10 @@ module.exports = {
             }
 
             // Determine if the user is staff (by staff role or Manage Guild permission)
-            const isStaff = (
-                interaction.member.roles.cache.some((role) => role.id === guild.staffRoleId) ||
-                interaction.member.permissions.has(PermissionsBitField.Flags.ManageGuild)
+            const isStaff = hasRoleOrPermission(
+                interaction.member,
+                [guild.staffRoleId],
+                PermissionsBitField.Flags.ManageGuild,
             );
 
             // If a specific type is requested and that type is closed, block non-staff

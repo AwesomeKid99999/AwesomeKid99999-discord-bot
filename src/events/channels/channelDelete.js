@@ -1,4 +1,4 @@
-const { Events } = require('discord.js');
+const { Events  } = require('discord.js');
 const {Application, XPIgnoredChannels, XPSettings, Guild} = require('../../models')
 
 
@@ -18,7 +18,7 @@ module.exports = {
             // Check if the deleted channel corresponds to an application
             const guild = await Guild.findOne({ where: { serverId: channel.guild.id } });
             if (!guild) {
-               return console.log(`${interaction.guild.name} does not exist in the database`);
+               return console.log(`${channel.guild.name} does not exist in the database`);
             }
             const application = await Application.findOne({ where: { channelId: channel.id } });
 

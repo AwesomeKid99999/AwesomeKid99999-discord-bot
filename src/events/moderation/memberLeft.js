@@ -1,4 +1,5 @@
-const {Guild} = require('../../models/')
+const {Guild, Embed} = require('../../models/')
+const buildStoredEmbed = require('../../helpers/buildStoredEmbed');
 
 module.exports = {
     name: 'guildMemberRemove',
@@ -42,53 +43,7 @@ module.exports = {
                 return await leaveChannel.send('The embed associated with the leave message is not active.');
             }
 
-            const embed = new EmbedBuilder()
-                .setAuthor({
-                    name: leaveEmbed.authorText ? leaveEmbed.authorText
-                        .replace('{user}', `<@${member.user.id}>`)
-                        .replace('{username}', member.user.username)
-                        .replace('{tag}', member.user.tag)
-                        .replace('{server}', member.guild.name)
-                        .replace('{server_members}', member.guild.memberCount) : null,
-                    iconURL: leaveEmbed.authorImage
-                        .replace('{user_avatar}', member.user.displayAvatarURL({ dynamic: true }))
-                        .replace('{server_avatar}', member.guild.iconURL({ dynamic: true })) || null
-                })
-                .setTitle(leaveEmbed.title ? leaveEmbed.title
-                        .replace('{user}', `<@${member.user.id}>`)
-                        .replace('{username}', member.user.username)
-                        .replace('{tag}', member.user.tag)
-                        .replace('{server}', member.guild.name)
-                        .replace('{server_members}', member.guild.memberCount)
-                    : null)
-                .setDescription(leaveEmbed.description ? leaveEmbed.description
-                        .replace('{user}', `<@${member.user.id}>`)
-                        .replace('{username}', member.user.username)
-                        .replace('{tag}', member.user.tag)
-                        .replace('{server}', member.guild.name)
-                        .replace('{server_members}', member.guild.memberCount)
-                    : null)
-                .setThumbnail(leaveEmbed.thumbnail === "{user_avatar}" ? member.user.displayAvatarURL({ dynamic: true }) :
-                    leaveEmbed.thumbnail === "{server_avatar}" ? member.guild.iconURL({ dynamic: true }) :
-                        leaveEmbed.thumbnail || null) // Handling thumbnail for both user avatar and server avatar placeholders
-                .setFooter({
-                    text: leaveEmbed.footerText ? leaveEmbed.footerText
-                            .replace('{user}', `<@${member.user.id}>`)
-                            .replace('{username}', member.user.username)
-                            .replace('{tag}', member.user.tag)
-                            .replace('{server}', member.guild.name)
-                            .replace('{server_members}', member.guild.memberCount)
-                        : null,
-                    iconURL: leaveEmbed.footerImage === "{user_avatar}" ? member.user.displayAvatarURL({ dynamic: true }) :
-                        leaveEmbed.footerImage === "{server_avatar}" ? member.guild.iconURL({ dynamic: true }) :
-                            (leaveEmbed.footerImage || null)
-                })
-                .setColor(leaveEmbed.color || null)
-                .setImage(leaveEmbed.image === "{user_avatar}" ? member.user.displayAvatarURL({ dynamic: true }) :
-                    leaveEmbed.image === "{server_avatar}" ? member.guild.iconURL({ dynamic: true }) :
-                        leaveEmbed.image || null); // Handling image for both user avatar and server avatar placeholders
-
-            if (leaveEmbed.timestamp) embed.setTimestamp();
+            const embed = buildStoredEmbed(leaveEmbed, { user: member.user, guild: member.guild });
 
             return await leaveChannel.send({ embeds: [embed] });
         }
@@ -112,49 +67,7 @@ module.exports = {
                 .replace('{user_avatar}', member.user.displayAvatarURL({ dynamic: true }))
                 .replace('{server_avatar}', member.guild.iconURL({ dynamic: true }))
                 .replace('{server_members}', member.guild.memberCount);
-            const embed = new EmbedBuilder()
-                .setAuthor({
-                    name: leaveEmbed.authorText ? leaveEmbed.authorText
-                        .replace('{user}', `<@${member.user.id}>`)
-                        .replace('{username}', member.user.username)
-                        .replace('{tag}', member.user.tag)
-                        .replace('{server}', member.guild.name)
-                        .replace('{server_members}', member.guild.memberCount): null,
-                    iconURL: leaveEmbed.authorImage
-                        .replace('{user_avatar}', member.user.displayAvatarURL({ dynamic: true }))
-                        .replace('{server_avatar}', member.guild.iconURL({ dynamic: true })) || null
-                })
-                .setTitle(leaveEmbed.title ? leaveEmbed.title
-                    .replace('{user}', `<@${member.user.id}>`)
-                    .replace('{username}', member.user.username)
-                    .replace('{tag}', member.user.tag)
-                    .replace('{server}', member.guild.name)
-                    .replace('{server_members}', member.guild.memberCount): null)
-                .setDescription(leaveEmbed.description ? leaveEmbed.description
-                    .replace('{user}', `<@${member.user.id}>`)
-                    .replace('{username}', member.user.username)
-                    .replace('{tag}', member.user.tag)
-                    .replace('{server}', member.guild.name)
-                    .replace('{server_members}', member.guild.memberCount) : null)
-                .setThumbnail(leaveEmbed.thumbnail === "{user_avatar}" ? member.user.displayAvatarURL({ dynamic: true }) :
-                    leaveEmbed.thumbnail === "{server_avatar}" ? member.guild.iconURL({ dynamic: true }) :
-                        leaveEmbed.thumbnail || null)
-                .setFooter({
-                    text: leaveEmbed.footerText ? leaveEmbed.footerText
-                        .replace('{user}', `<@${member.user.id}>`)
-                        .replace('{username}', member.user.username)
-                        .replace('{tag}', member.user.tag)
-                        .replace('{server}', member.guild.name)
-                        .replace('{server_members}', member.guild.memberCount): null,
-                    iconURL: leaveEmbed.footerImage === "{user_avatar}" ? member.user.displayAvatarURL({ dynamic: true }) :
-                        leaveEmbed.footerImage === "{server_avatar}" ? member.guild.iconURL({ dynamic: true }) :
-                            (leaveEmbed.footerImage || null)
-                })
-                .setColor(leaveEmbed.color || null)
-                .setImage(leaveEmbed.image === "{user_avatar}" ? member.user.displayAvatarURL({ dynamic: true }) :
-                    leaveEmbed.image === "{server_avatar}" ? member.guild.iconURL({ dynamic: true }) :
-                        leaveEmbed.image || null);
-            if (leaveEmbed.timestamp) embed.setTimestamp();
+            const embed = buildStoredEmbed(leaveEmbed, { user: member.user, guild: member.guild });
 
 
             if (!leaveEmbed.isActive) {

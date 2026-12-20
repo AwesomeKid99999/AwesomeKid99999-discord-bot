@@ -1,4 +1,6 @@
 const { SlashCommandBuilder } = require('discord.js');
+const { groupCommandsByCategory } = require('../../helpers/commandCatalog');
+const splitMessageIntoChunks = require('../../helpers/splitMessageIntoChunks');
 
 function toTitleCase(str) {
   return (str || '').replace(/_/g, ' ').replace(/\b\w/g, (m) => m.toUpperCase());
@@ -71,16 +73,14 @@ module.exports = {
       const inviteUrl = process.env.BOT_INVITE_URL || (process.env.DISCORD_CLIENT_ID ? `https://discord.com/oauth2/authorize?client_id=${process.env.DISCORD_CLIENT_ID}&scope=bot%20applications.commands` : 'Not configured');
       const supportUrl = process.env.SUPPORT_SERVER_URL || process.env.SUPPORT_INVITE || 'Not configured';
 
-      const byCategory = new Map();
-      for (const [name, cmd] of collection) {
-        const cat = cmd.category || 'other';
-        if (!byCategory.has(cat)) byCategory.set(cat, []);
-        byCategory.get(cat).push(name);
-      }
+      const byCategory = groupCommandsByCategory(Array.from(collection, ([name, command]) => ({
+        name,
+        category: command.category || 'other',
+      })));
 
       const categoryLines = Array.from(byCategory.entries())
         .sort((a, b) => a[0].localeCompare(b[0]))
-        .map(([cat, names]) => `${toTitleCase(cat)} (${names.length}): ${names.sort().map(n => `\`/${n}\``).join(', ')}`);
+        .map(([cat, commands]) => `${toTitleCase(cat)} (${commands.length}): ${commands.map(command => command.name).sort().map(name => `\`/${name}\``).join(', ')}`);
 
       const lines = [
         'Help — Command Overview',
@@ -94,18 +94,9 @@ module.exports = {
         `Support Server: ${supportUrl}`,
       ];
 
-      // Discord message length limit ~2000 chars; split if needed
-      const MAX = 1900; // leave some headroom
-      let buffer = '';
-      for (const line of lines) {
-        if ((buffer + line + '\n').length > MAX) {
-          await interaction[buffer === '' ? 'reply' : 'followUp']({ content: buffer.trim() || '\u200b', ephemeral });
-          buffer = '';
-        }
-        buffer += line + '\n';
-      }
-      if (buffer.length) {
-        await interaction[interaction.replied || interaction.deferred ? 'followUp' : 'reply']({ content: buffer.trim(), ephemeral });
+      const chunks = splitMessageIntoChunks(lines.join('\n'), 1900);
+      for (const [index, chunk] of chunks.entries()) {
+        await interaction[index === 0 ? 'reply' : 'followUp']({ content: chunk, ephemeral });
       }
       return;
     }

@@ -1,6 +1,6 @@
 const { SlashCommandBuilder } = require ('discord.js');
 const SixSeven = require('../../helpers/SixSeven')
-const { Guild } = require('../../models')
+const isMemeSubstitutionEnabled = require('../../helpers/isMemeSubstitutionEnabled');
 
 module.exports = {
     data: new SlashCommandBuilder()
@@ -150,8 +150,7 @@ module.exports = {
 
     category: 'math',
     async execute (interaction) {
-        const guild = await Guild.findOne({ where: { serverId: interaction.guild.id } }).catch(() => null);
-        const ssEnabled = guild ? !!guild.memesEnabled : true;
+        const ssEnabled = await isMemeSubstitutionEnabled(interaction.guild.id);
 
         // math operations
         if (interaction.options.getSubcommandGroup() === 'operation') {

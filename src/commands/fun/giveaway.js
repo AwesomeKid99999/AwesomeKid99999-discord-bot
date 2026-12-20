@@ -1,4 +1,5 @@
 const { SlashCommandBuilder, PermissionsBitField} = require('discord.js');
+const { hasPermissions } = require('../../helpers/permissions');
 const {Giveaway} = require('../../models/');
 const endGiveaway = require('../../helpers/giveaway/endGiveaway')
 const pickWinners = require('../../helpers/giveaway/pickWinners')
@@ -110,7 +111,7 @@ module.exports = {
 
     async execute(interaction) {
 
-        if (!interaction.member.permissions.has(PermissionsBitField.Flags.ManageGuild)) {
+        if (!hasPermissions(interaction.member.permissions, PermissionsBitField.Flags.ManageGuild)) {
             return interaction.reply({
                 content: 'You do not have permission to run this command.',
                 ephemeral: true,

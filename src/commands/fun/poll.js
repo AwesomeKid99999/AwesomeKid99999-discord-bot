@@ -49,13 +49,24 @@ module.exports = {
         let pollMessage;
 
         if (isEmbed) {
-            const embed = new EmbedBuilder()
-                .setColor("Random")
-                .setTitle(question)
-                .setAuthor({name: whoAsked, iconURL: interaction.user.displayAvatarURL({dynamic: true})})
-                .setDescription(choicesMessage)
-                .setTimestamp()
-            pollMessage = await interaction.reply({ embeds: [embed], fetchReply: true})
+            try {
+                const embed = new EmbedBuilder()
+                    .setColor("Random")
+                    .setTitle(question)
+                    .setAuthor({name: whoAsked, iconURL: interaction.user.displayAvatarURL({dynamic: true})})
+                    .setDescription(choicesMessage)
+                    .setTimestamp()
+                pollMessage = await interaction.reply({ embeds: [embed], fetchReply: true})
+            } catch (error) {
+                console.error('Failed to create or send poll embed:', error);
+                const response = {
+                    content: 'I could not display the poll embed. Please try again or create the poll without the embed option.',
+                    ephemeral: true,
+                };
+                return interaction.replied || interaction.deferred
+                    ? interaction.followUp(response)
+                    : interaction.reply(response);
+            }
         } else {
          pollMessage = await interaction.reply({ content:`📊 Poll by **${whoAsked}**\n\n**Question:** ${question}\n${choicesMessage}\n**This question was asked:** <t:${(interaction.createdTimestamp/1000).toPrecision(10)}:F>`, fetchReply: true });
         }

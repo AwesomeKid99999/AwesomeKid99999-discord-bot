@@ -1,4 +1,5 @@
 const { SlashCommandBuilder, PermissionsBitField } = require('discord.js');
+const { hasPermissions } = require('../../helpers/permissions');
 const {Guild} = require('../../models/')
 
 module.exports = {
@@ -18,13 +19,13 @@ module.exports = {
 
 
 
-        if (!interaction.member.permissions.has(PermissionsBitField.Flags.ManageChannels)) {
+        if (!hasPermissions(interaction.member.permissions, PermissionsBitField.Flags.ManageChannels)) {
             return interaction.reply(':x: You do not have permission to manage channels.');
 
         }
 
         const botMember = interaction.guild.members.cache.get(interaction.client.user.id);
-        if (!botMember.permissions.has(PermissionsBitField.Flags.ManageChannels)) {
+        if (!hasPermissions(botMember.permissions, PermissionsBitField.Flags.ManageChannels)) {
             return interaction.reply(':warning: I do not have permission to manage channels.');
 
         }

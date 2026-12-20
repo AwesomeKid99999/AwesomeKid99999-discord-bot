@@ -1,4 +1,5 @@
 const { SlashCommandBuilder, PermissionsBitField } = require('discord.js');
+const { hasPermissions } = require('../../helpers/permissions');
 const {Guild} = require('../../models/')
 
 module.exports = {
@@ -30,13 +31,13 @@ module.exports = {
 
 
 			if (!target) {
-				if (!interaction.member.permissions.has(PermissionsBitField.Flags.ManageRoles)) {
+				if (!hasPermissions(interaction.member.permissions, PermissionsBitField.Flags.ManageRoles)) {
 					return await interaction.reply( ':x: You do not have permission to unmute members.');
 				}
 				return await interaction.reply(`You cannot unmute **${target.tag}** because they are not in the server.`);
 			}
 			
-			if (!interaction.member.permissions.has(PermissionsBitField.Flags.ManageRoles)) {
+			if (!hasPermissions(interaction.member.permissions, PermissionsBitField.Flags.ManageRoles)) {
 				return await interaction.reply(':x: You do not have permission to unmute members.');
 			}
 
@@ -53,7 +54,7 @@ module.exports = {
 			if (target === botMember) {
 				return await interaction.reply('Who muted me in the first place? :sob:');
 			}
-			if (!botMember.permissions.has(PermissionsBitField.Flags.ManageRoles)) {
+			if (!hasPermissions(botMember.permissions, PermissionsBitField.Flags.ManageRoles)) {
 				return await interaction.reply(':warning: I do not have permission to unmute members.');
 				
 			}

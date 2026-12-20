@@ -1,4 +1,5 @@
 const { SlashCommandBuilder, PermissionsBitField } = require('discord.js');
+const { hasPermissions } = require('../../helpers/permissions');
 
 module.exports = {
 	data: new SlashCommandBuilder()
@@ -18,12 +19,12 @@ module.exports = {
 
 			if (!target) {
 				
-				if (!interaction.member.permissions.has(PermissionsBitField.Flags.KickMembers)) {
+				if (!hasPermissions(interaction.member.permissions, PermissionsBitField.Flags.KickMembers)) {
 					 await interaction.reply({ content: ':x: You do not have permission to kick members.'});
 				}
 				 return interaction.reply(`${target.user.tag} is not in the server, so you cannot kick them.`);
 				}
-			if (!interaction.member.permissions.has(PermissionsBitField.Flags.KickMembers)) {
+			if (!hasPermissions(interaction.member.permissions, PermissionsBitField.Flags.KickMembers)) {
 				return interaction.reply({ content: ':x: You do not have permission to kick members.',  });
 				
 			}
@@ -37,7 +38,7 @@ module.exports = {
 			}
 
 			const botMember = interaction.guild.members.cache.get(interaction.client.user.id);
-			if (!botMember.permissions.has(PermissionsBitField.Flags.KickMembers)) {
+			if (!hasPermissions(botMember.permissions, PermissionsBitField.Flags.KickMembers)) {
 				return interaction.reply(':warning: I do not have permission to kick members.');
 				
 			}			

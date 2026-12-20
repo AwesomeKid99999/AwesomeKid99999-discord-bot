@@ -1,4 +1,5 @@
-const { SlashCommandBuilder, EmbedBuilder } = require('discord.js');
+const { SlashCommandBuilder } = require('discord.js');
+const buildStoredEmbed = require('../../helpers/buildStoredEmbed');
 const {Level, XPSettings, Embed} = require('../../models')
 
 
@@ -65,81 +66,16 @@ module.exports = {
             
             if (!rankEmbed) {
                 console.error(`Rank embed ${rankEmbedId} not found for server ${serverId}`);
-                // Fallback to default message
-                return interaction.reply(`**${user.username}'s Rank** in **${interaction.guild.name}**\n**Level:** ${userXP.level}\n**Current XP:** ${userXP.currentXp}/${nextLevelXP}\n**Total XP:** ${userXP.totalXp}\n**Rank:** #${rank}`);
+                return interaction.reply(`The configured rank embed could not be loaded, so here are your rank details instead.\n\n**${user.username}'s Rank** in **${interaction.guild.name}**\n**Level:** ${userXP.level}\n**Current XP:** ${userXP.currentXp}/${nextLevelXP}\n**Total XP:** ${userXP.totalXp}\n**Rank:** #${rank}`);
             }
 
             if (!rankEmbed.isActive) {
-                console.log(`Rank embed ${rankEmbedId} is not active for server ${serverId}`);
-                // Fallback to default message
-                return interaction.reply(`**${user.username}'s Rank** in **${interaction.guild.name}**\n**Level:** ${userXP.level}\n**Current XP:** ${userXP.currentXp}/${nextLevelXP}\n**Total XP:** ${userXP.totalXp}\n**Rank:** #${rank}`);
+                console.warn(`Rank embed ${rankEmbedId} is not active for server ${serverId}`);
+                return interaction.reply(`The configured rank embed is inactive, so here are your rank details instead.\n\n**${user.username}'s Rank** in **${interaction.guild.name}**\n**Level:** ${userXP.level}\n**Current XP:** ${userXP.currentXp}/${nextLevelXP}\n**Total XP:** ${userXP.totalXp}\n**Rank:** #${rank}`);
             }
 
             // Create embed with rank data
-            const embed = new EmbedBuilder()
-                .setAuthor({
-                    name: rankEmbed.authorText ? rankEmbed.authorText
-                            .replace('{user}', `<@${userId}>`)
-                            .replace('{username}', user.username)
-                            .replace('{tag}', user.tag)
-                            .replace('{server}', interaction.guild.name)
-                            .replace('{server_members}', interaction.guild.memberCount)
-                            .replace('{level}', userXP.level)
-                            .replace('{current_xp}', userXP.currentXp)
-                            .replace('{total_xp}', userXP.totalXp)
-                            .replace('{next_level_xp}', nextLevelXP)
-                            .replace('{rank}', rank): null,
-                    iconURL: rankEmbed.authorImage ? rankEmbed.authorImage
-                        .replace('{user_avatar}', user.displayAvatarURL({ dynamic: true }))
-                        .replace('{server_avatar}', interaction.guild.iconURL({ dynamic: true })) : null
-                })
-                .setTitle(rankEmbed.title ? rankEmbed.title
-                        .replace('{user}', `<@${userId}>`)
-                        .replace('{username}', user.username)
-                        .replace('{tag}', user.tag)
-                        .replace('{server}', interaction.guild.name)
-                        .replace('{server_members}', interaction.guild.memberCount)
-                        .replace('{level}', userXP.level)
-                        .replace('{current_xp}', userXP.currentXp)
-                        .replace('{total_xp}', userXP.totalXp)
-                        .replace('{next_level_xp}', nextLevelXP)
-                        .replace('{rank}', rank): null)
-                .setDescription(rankEmbed.description ? rankEmbed.description
-                        .replace('{user}', `<@${userId}>`)
-                        .replace('{username}', user.username)
-                        .replace('{tag}', user.tag)
-                        .replace('{server}', interaction.guild.name)
-                        .replace('{server_members}', interaction.guild.memberCount)
-                        .replace('{level}', userXP.level)
-                        .replace('{current_xp}', userXP.currentXp)
-                        .replace('{total_xp}', userXP.totalXp)
-                        .replace('{next_level_xp}', nextLevelXP)
-                        .replace('{rank}', rank): null)
-                .setThumbnail(rankEmbed.thumbnail === "{user_avatar}" ? user.displayAvatarURL({ dynamic: true }) :
-                    rankEmbed.thumbnail === "{server_avatar}" ? interaction.guild.iconURL({ dynamic: true }) :
-                        rankEmbed.thumbnail || null)
-                .setFooter({
-                    text: rankEmbed.footerText ? rankEmbed.footerText
-                            .replace('{user}', `<@${userId}>`)
-                            .replace('{username}', user.username)
-                            .replace('{tag}', user.tag)
-                            .replace('{server}', interaction.guild.name)
-                            .replace('{server_members}', interaction.guild.memberCount)
-                            .replace('{level}', userXP.level)
-                            .replace('{current_xp}', userXP.currentXp)
-                            .replace('{total_xp}', userXP.totalXp)
-                            .replace('{next_level_xp}', nextLevelXP)
-                            .replace('{rank}', rank): null,
-                    iconURL: rankEmbed.footerImage === "{user_avatar}" ? user.displayAvatarURL({ dynamic: true }) :
-                        rankEmbed.footerImage === "{server_avatar}" ? interaction.guild.iconURL({ dynamic: true }) :
-                            (rankEmbed.footerImage || null)
-                })
-                .setColor(rankEmbed.color || null)
-                .setImage(rankEmbed.image === "{user_avatar}" ? user.displayAvatarURL({ dynamic: true }) :
-                    rankEmbed.image === "{server_avatar}" ? interaction.guild.iconURL({ dynamic: true }) :
-                        rankEmbed.image || null);
-
-            if (rankEmbed.timestamp) embed.setTimestamp();
+            const embed = buildStoredEmbed(rankEmbed, { user, guild: interaction.guild, placeholders: { level: userXP.level, current_xp: userXP.currentXp, total_xp: userXP.totalXp, next_level_xp: nextLevelXP, rank } });
 
             return interaction.reply({ embeds: [embed] });
         }
@@ -167,7 +103,6 @@ module.exports = {
             
             if (!rankEmbed) {
                 console.error(`Rank embed ${rankEmbedId} not found for server ${serverId}`);
-                // Fallback to message only
                 const formattedMessage = rankMessage
                     .replace('{user}', `<@${userId}>`)
                     .replace('{username}', user.username)
@@ -179,7 +114,7 @@ module.exports = {
                     .replace('{total_xp}', userXP.totalXp)
                     .replace('{next_level_xp}', nextLevelXP)
                     .replace('{rank}', rank);
-                return interaction.reply(formattedMessage);
+                return interaction.reply(`The configured rank embed could not be loaded, so this is the text-only rank result.\n\n${formattedMessage}`);
             }
 
             const formattedMessage = rankMessage
@@ -199,70 +134,7 @@ module.exports = {
             }
 
             // Create embed with rank data
-            const embed = new EmbedBuilder()
-                .setAuthor({
-                    name: rankEmbed.authorText ? rankEmbed.authorText
-                            .replace('{user}', `<@${userId}>`)
-                            .replace('{username}', user.username)
-                            .replace('{tag}', user.tag)
-                            .replace('{server}', interaction.guild.name)
-                            .replace('{server_members}', interaction.guild.memberCount)
-                            .replace('{level}', userXP.level)
-                            .replace('{current_xp}', userXP.currentXp)
-                            .replace('{total_xp}', userXP.totalXp)
-                            .replace('{next_level_xp}', nextLevelXP)
-                            .replace('{rank}', rank): null,
-                    iconURL: rankEmbed.authorImage ? rankEmbed.authorImage
-                        .replace('{user_avatar}', user.displayAvatarURL({ dynamic: true }))
-                        .replace('{server_avatar}', interaction.guild.iconURL({ dynamic: true })) : null
-                })
-                .setTitle(rankEmbed.title ? rankEmbed.title
-                        .replace('{user}', `<@${userId}>`)
-                        .replace('{username}', user.username)
-                        .replace('{tag}', user.tag)
-                        .replace('{server}', interaction.guild.name)
-                        .replace('{server_members}', interaction.guild.memberCount)
-                        .replace('{level}', userXP.level)
-                        .replace('{current_xp}', userXP.currentXp)
-                        .replace('{total_xp}', userXP.totalXp)
-                        .replace('{next_level_xp}', nextLevelXP)
-                        .replace('{rank}', rank): null)
-                .setDescription(rankEmbed.description ? rankEmbed.description
-                        .replace('{user}', `<@${userId}>`)
-                        .replace('{username}', user.username)
-                        .replace('{tag}', user.tag)
-                        .replace('{server}', interaction.guild.name)
-                        .replace('{server_members}', interaction.guild.memberCount)
-                        .replace('{level}', userXP.level)
-                        .replace('{current_xp}', userXP.currentXp)
-                        .replace('{total_xp}', userXP.totalXp)
-                        .replace('{next_level_xp}', nextLevelXP)
-                        .replace('{rank}', rank): null)
-                .setThumbnail(rankEmbed.thumbnail === "{user_avatar}" ? user.displayAvatarURL({ dynamic: true }) :
-                    rankEmbed.thumbnail === "{server_avatar}" ? interaction.guild.iconURL({ dynamic: true }) :
-                        rankEmbed.thumbnail || null)
-                .setFooter({
-                    text: rankEmbed.footerText ? rankEmbed.footerText
-                            .replace('{user}', `<@${userId}>`)
-                            .replace('{username}', user.username)
-                            .replace('{tag}', user.tag)
-                            .replace('{server}', interaction.guild.name)
-                            .replace('{server_members}', interaction.guild.memberCount)
-                            .replace('{level}', userXP.level)
-                            .replace('{current_xp}', userXP.currentXp)
-                            .replace('{total_xp}', userXP.totalXp)
-                            .replace('{next_level_xp}', nextLevelXP)
-                            .replace('{rank}', rank): null,
-                    iconURL: rankEmbed.footerImage === "{user_avatar}" ? user.displayAvatarURL({ dynamic: true }) :
-                        rankEmbed.footerImage === "{server_avatar}" ? interaction.guild.iconURL({ dynamic: true }) :
-                            (rankEmbed.footerImage || null)
-                })
-                .setColor(rankEmbed.color || null)
-                .setImage(rankEmbed.image === "{user_avatar}" ? user.displayAvatarURL({ dynamic: true }) :
-                    rankEmbed.image === "{server_avatar}" ? interaction.guild.iconURL({ dynamic: true }) :
-                        rankEmbed.image || null);
-
-            if (rankEmbed.timestamp) embed.setTimestamp();
+            const embed = buildStoredEmbed(rankEmbed, { user, guild: interaction.guild, placeholders: { level: userXP.level, current_xp: userXP.currentXp, total_xp: userXP.totalXp, next_level_xp: nextLevelXP, rank } });
 
             return interaction.reply({ content: formattedMessage, embeds: [embed] });
         }

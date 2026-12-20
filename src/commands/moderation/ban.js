@@ -1,4 +1,5 @@
 const { SlashCommandBuilder, PermissionsBitField } = require('discord.js');
+const { hasPermissions } = require('../../helpers/permissions');
 
 module.exports = {
 	data: new SlashCommandBuilder()
@@ -18,14 +19,14 @@ module.exports = {
 
 			if (!target) {
 				target =	interaction.options.getUser('target');
-				if (!interaction.member.permissions.has(PermissionsBitField.Flags.BanMembers)) {
+				if (!hasPermissions(interaction.member.permissions, PermissionsBitField.Flags.BanMembers)) {
 					 await interaction.reply(':x: You do not have permission to ban users.');
 					
 				}
 				await interaction.guild.bans.create(target, {reason: `${value} - ${interaction.user.tag}`} );
 				 return await interaction.reply(`Successfully banned **${target.tag}**\n**Reason:** ${value}`);
 				}
-			if (!interaction.member.permissions.has(PermissionsBitField.Flags.BanMembers)) {
+			if (!hasPermissions(interaction.member.permissions, PermissionsBitField.Flags.BanMembers)) {
 				return interaction.reply(':x: You do not have permission to ban users.');
 				
 			}
@@ -41,7 +42,7 @@ module.exports = {
 				return await interaction.reply('Please don\'t ban me :sob:');
 			}
 
-			if (!botMember.permissions.has(PermissionsBitField.Flags.BanMembers)) {
+			if (!hasPermissions(botMember.permissions, PermissionsBitField.Flags.BanMembers)) {
 				return interaction.reply(':warning: I do not have permission to ban users.');
 
 			}

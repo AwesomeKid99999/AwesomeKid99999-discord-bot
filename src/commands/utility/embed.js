@@ -1,7 +1,17 @@
-const { SlashCommandBuilder, EmbedBuilder, PermissionsBitField } = require('discord.js');
+const { SlashCommandBuilder, PermissionsBitField } = require('discord.js');
+const buildStoredEmbed = require('../../helpers/buildStoredEmbed');
+const buildPreviewEmbed = require('../../helpers/buildPreviewEmbed');
+const { hasPermissions } = require('../../helpers/permissions');
 const {Embed, Level, XPSettings} = require("../../models/");
 
 const { getUserLevelingData } = require('../../helpers/leveling/getUserLevelingData');
+
+function replyWithEmbedError(interaction, content) {
+	const options = { content, ephemeral: true };
+	return interaction.replied || interaction.deferred
+		? interaction.followUp(options)
+		: interaction.reply(options);
+}
 
 
 module.exports = {
@@ -292,73 +302,20 @@ module.exports = {
 
 			// builds the embed
 			try {
-				const customEmbed = new EmbedBuilder()
+				const customEmbed = buildPreviewEmbed({
+					authorText,
+					authorImage,
+					color,
+					title,
+					description,
+					thumbnail,
+					image,
+					footerText,
+					footerImage,
+					timestamp,
+				}, { user: interaction.user, guild: interaction.guild });
 
-
-					.setColor(color)
-					.setTitle(title)
-					.setDescription(description)
-				if (authorImage === "{user_avatar}") {
-					customEmbed.setAuthor({
-						name: authorText || interaction.user.username,
-						iconURL: interaction.user.displayAvatarURL({dynamic: true}),
-					});
-				} else if (authorImage === "{server_avatar}") {
-					customEmbed.setAuthor({
-						name: authorText || interaction.guild.name,
-						iconURL: interaction.guild.iconURL({dynamic: true}),
-					});
-				} else {
-					customEmbed.setAuthor({
-						name: authorText || null,
-						iconURL: authorImage || null,
-					})
-				}
-
-
-				if (thumbnail === "{user_avatar}") {
-					customEmbed.setThumbnail(interaction.user.displayAvatarURL({dynamic: true}));
-				} else if (thumbnail === "{server_avatar}") {
-					customEmbed.setThumbnail(interaction.guild.iconURL({dynamic: true}));
-				} else {
-					customEmbed.setThumbnail(thumbnail)
-				}
-				if (image === "{user_avatar}") {
-					customEmbed.setImage(interaction.user.displayAvatarURL({dynamic: true}));
-				} else if (image === "{server_avatar}") {
-					customEmbed.setImage(interaction.guild.iconURL({dynamic: true}));
-				} else {
-					customEmbed.setImage(image)
-				}
-
-				if (footerImage === "{user_avatar}") {
-					// Replace the placeholder with the actual user avatar URL
-					customEmbed.setFooter({
-						text: footerText || '', // If footerText is provided, use it; otherwise, use an empty string
-						iconURL: interaction.user.displayAvatarURL({dynamic: true}) // This will use the user's avatar URL, dynamic for GIF support
-					});
-				} else if (footerImage === "{server_avatar}") {
-					// Replace the placeholder with the actual user avatar URL
-					customEmbed.setFooter({
-						text: footerText, // If footerText is provided, use it; otherwise, use an empty string
-						iconURL: interaction.guild.iconURL({dynamic: true}) // This will use the user's avatar URL, dynamic for GIF support
-					});
-				} else if (footerImage && isValidImageUrl(footerImage)) {
-					// If the footerImage is a valid image URL, set it as the icon
-					customEmbed.setFooter({
-						text: footerText,
-						iconURL: footerImage
-					});
-				} else {
-					// If no valid footerImage, just set the footer text
-					customEmbed.setFooter({
-						text: footerText
-					});
-				}
-					if (timestamp) customEmbed.setTimestamp();
-
-
-					if (!botMember.permissions.has(PermissionsBitField.Flags.SendMessages)) {
+				if (!hasPermissions(botMember.permissions, PermissionsBitField.Flags.SendMessages)) {
 						return interaction.reply(':warning: I do not have permission to send embeds.');
 
 					}
@@ -370,14 +327,21 @@ module.exports = {
 		} catch (error) {
 
 			console.log(error)
+
+			if (error.code === 50013) {
+				return await replyWithEmbedError(interaction, 'I do not have permission to send embeds in this channel. Please ensure I have View Channel, Send Messages, and Embed Links permissions.');
+			}
+
 			if (error.code === 'ColorConvert') {
-				return await interaction.reply('Invalid color input. View the colors [here](https://old.discordjs.dev/#/docs/discord.js/main/typedef/ColorResolvable). (the strings are case-sensitive)');
+				return await replyWithEmbedError(interaction, 'Invalid color input. View the colors [here](https://discord.js.org/docs/packages/discord.js/main/ColorResolvable:TypeAlias). (the strings are case-sensitive)');
 			}
 
 
 			if (error.code === 50035) {
-				return await interaction.reply('There was an error saving the embed.');
+				return await replyWithEmbedError(interaction, 'There was an error displaying the embed.');
 			}
+
+			return await replyWithEmbedError(interaction, 'The embed could not be loaded or displayed. Please check the embed configuration and try again.');
 
 		}		
 	}
@@ -408,7 +372,7 @@ module.exports = {
 			// Get user leveling data
 			const levelingData = await getUserLevelingData(interaction.user.id, interaction.guild.id);
 
-			if (!interaction.member.permissions.has(PermissionsBitField.Flags.ManageGuild)) {
+			if (!hasPermissions(interaction.member.permissions, PermissionsBitField.Flags.ManageGuild)) {
 				return await interaction.reply('Sorry, you do not have permission to run this command.');
 			}
 
@@ -529,73 +493,20 @@ module.exports = {
 
 			// builds the embed
 			try {
-				const customEmbed = new EmbedBuilder()
+				const customEmbed = buildPreviewEmbed({
+					authorText,
+					authorImage,
+					color,
+					title,
+					description,
+					thumbnail,
+					image,
+					footerText,
+					footerImage,
+					timestamp,
+				}, { user: interaction.user, guild: interaction.guild });
 
-
-					.setColor(color)
-					.setTitle(title)
-					.setDescription(description)
-				if (authorImage === "{user_avatar}") {
-					customEmbed.setAuthor({
-						name: authorText || interaction.user.username,
-						iconURL: interaction.user.displayAvatarURL({dynamic: true}),
-					});
-				} else if (authorImage === "{server_avatar}") {
-					customEmbed.setAuthor({
-						name: authorText || interaction.guild.name,
-						iconURL: interaction.guild.iconURL({dynamic: true}),
-					});
-				} else {
-					customEmbed.setAuthor({
-						name: authorText || null,
-						iconURL: authorImage || null,
-					})
-				}
-
-
-				if (thumbnail === "{user_avatar}") {
-					customEmbed.setThumbnail(interaction.user.displayAvatarURL({dynamic: true}));
-				} else if (thumbnail === "{server_avatar}") {
-					customEmbed.setThumbnail(interaction.guild.iconURL({dynamic: true}));
-				} else {
-					customEmbed.setThumbnail(thumbnail)
-				}
-				if (image === "{user_avatar}") {
-					customEmbed.setImage(interaction.user.displayAvatarURL({dynamic: true}));
-				} else if (image === "{server_avatar}") {
-					customEmbed.setImage(interaction.guild.iconURL({dynamic: true}));
-				} else {
-					customEmbed.setImage(image)
-				}
-
-				if (footerImage === "{user_avatar}") {
-					// Replace the placeholder with the actual user avatar URL
-					customEmbed.setFooter({
-						text: footerText || '', // If footerText is provided, use it; otherwise, use an empty string
-						iconURL: interaction.user.displayAvatarURL({dynamic: true}) // This will use the user's avatar URL, dynamic for GIF support
-					});
-				} else if (footerImage === "{server_avatar}") {
-					// Replace the placeholder with the actual user avatar URL
-					customEmbed.setFooter({
-						text: footerText, // If footerText is provided, use it; otherwise, use an empty string
-						iconURL: interaction.guild.iconURL({dynamic: true}) // This will use the user's avatar URL, dynamic for GIF support
-					});
-				} else if (footerImage && isValidImageUrl(footerImage)) {
-					// If the footerImage is a valid image URL, set it as the icon
-					customEmbed.setFooter({
-						text: footerText,
-						iconURL: footerImage
-					});
-				} else {
-					// If no valid footerImage, just set the footer text
-					customEmbed.setFooter({
-						text: footerText
-					});
-				}
-					if (timestamp) customEmbed.setTimestamp();
-
-
-					if (!botMember.permissions.has(PermissionsBitField.Flags.SendMessages)) {
+				if (!hasPermissions(botMember.permissions, PermissionsBitField.Flags.SendMessages)) {
 						return interaction.reply(':warning: I do not have permission to send embeds.');
 
 					}
@@ -607,21 +518,28 @@ module.exports = {
 		} catch (error) {
 
 			console.log(error)
+
+			if (error.code === 50013) {
+				return await replyWithEmbedError(interaction, 'I do not have permission to send embeds in this channel. Please ensure I have View Channel, Send Messages, and Embed Links permissions.');
+			}
+
 			if (error.code === 'ColorConvert') {
-				return await interaction.reply('Invalid color input. View the colors [here](https://old.discordjs.dev/#/docs/discord.js/main/typedef/ColorResolvable). (the strings are case-sensitive)');
+				return await replyWithEmbedError(interaction, 'Invalid color input. View the colors [here](https://discord.js.org/docs/packages/discord.js/main/ColorResolvable:TypeAlias). (the strings are case-sensitive)');
 			}
 
 
 			if (error.code === 50035) {
-				return await interaction.reply('There was an error saving the embed.');
+				return await replyWithEmbedError(interaction, 'There was an error saving or displaying the embed.');
 			}
+
+			return await replyWithEmbedError(interaction, 'The embed was created but could not be displayed. Please check the embed configuration and try again.');
 
 		}		}
 
 		if (interaction.options.getSubcommand() === 'delete') {
 			const name = interaction.options.getString('name');
 
-			if (!interaction.member.permissions.has(PermissionsBitField.Flags.ManageGuild)) {
+			if (!hasPermissions(interaction.member.permissions, PermissionsBitField.Flags.ManageGuild)) {
 				return await interaction.reply('Sorry, you do not have permission to run this command.');
 			}
 
@@ -664,7 +582,7 @@ module.exports = {
 			const levelingData = await getUserLevelingData(interaction.user.id, interaction.guild.id);
 
 
-			if (!interaction.member.permissions.has(PermissionsBitField.Flags.ManageGuild)) {
+			if (!hasPermissions(interaction.member.permissions, PermissionsBitField.Flags.ManageGuild)) {
 				return await interaction.reply('Sorry, you do not have permission to run this command.');
 			}
 
@@ -795,73 +713,20 @@ module.exports = {
 
 			// builds the embed
 			try {
-				const customEmbed = new EmbedBuilder()
+				const customEmbed = buildPreviewEmbed({
+					authorText,
+					authorImage,
+					color,
+					title,
+					description,
+					thumbnail,
+					image,
+					footerText,
+					footerImage,
+					timestamp,
+				}, { user: interaction.user, guild: interaction.guild });
 
-
-					.setColor(color)
-					.setTitle(title)
-					.setDescription(description)
-				if (authorImage === "{user_avatar}") {
-					customEmbed.setAuthor({
-						name: authorText || interaction.user.username,
-						iconURL: interaction.user.displayAvatarURL({dynamic: true}),
-					});
-				} else if (authorImage === "{server_avatar}") {
-					customEmbed.setAuthor({
-						name: authorText || interaction.guild.name,
-						iconURL: interaction.guild.iconURL({dynamic: true}),
-					});
-				} else {
-					customEmbed.setAuthor({
-						name: authorText || null,
-						iconURL: authorImage || null,
-					})
-				}
-
-
-				if (thumbnail === "{user_avatar}") {
-					customEmbed.setThumbnail(interaction.user.displayAvatarURL({dynamic: true}));
-				} else if (thumbnail === "{server_avatar}") {
-					customEmbed.setThumbnail(interaction.guild.iconURL({dynamic: true}));
-				} else {
-					customEmbed.setThumbnail(thumbnail)
-				}
-				if (image === "{user_avatar}") {
-					customEmbed.setImage(interaction.user.displayAvatarURL({dynamic: true}));
-				} else if (image === "{server_avatar}") {
-					customEmbed.setImage(interaction.guild.iconURL({dynamic: true}));
-				} else {
-					customEmbed.setImage(image)
-				}
-
-				if (footerImage === "{user_avatar}") {
-					// Replace the placeholder with the actual user avatar URL
-					customEmbed.setFooter({
-						text: footerText || '', // If footerText is provided, use it; otherwise, use an empty string
-						iconURL: interaction.user.displayAvatarURL({dynamic: true}) // This will use the user's avatar URL, dynamic for GIF support
-					});
-				} else if (footerImage === "{server_avatar}") {
-					// Replace the placeholder with the actual user avatar URL
-					customEmbed.setFooter({
-						text: footerText, // If footerText is provided, use it; otherwise, use an empty string
-						iconURL: interaction.guild.iconURL({dynamic: true}) // This will use the user's avatar URL, dynamic for GIF support
-					});
-				} else if (footerImage && isValidImageUrl(footerImage)) {
-					// If the footerImage is a valid image URL, set it as the icon
-					customEmbed.setFooter({
-						text: footerText,
-						iconURL: footerImage
-					});
-				} else {
-					// If no valid footerImage, just set the footer text
-					customEmbed.setFooter({
-						text: footerText
-					});
-				}
-					if (timestamp) customEmbed.setTimestamp();
-
-
-					if (!botMember.permissions.has(PermissionsBitField.Flags.SendMessages)) {
+				if (!hasPermissions(botMember.permissions, PermissionsBitField.Flags.SendMessages)) {
 						return interaction.reply(':warning: I do not have permission to send embeds.');
 
 					}
@@ -876,14 +741,21 @@ module.exports = {
 			{
 
 				console.log(error)
+
+				if (error.code === 50013) {
+					return await replyWithEmbedError(interaction, 'I do not have permission to send embeds in this channel. Please ensure I have View Channel, Send Messages, and Embed Links permissions.');
+				}
+
 				if (error.code === 'ColorConvert') {
-					return await interaction.reply('Invalid color input. View the colors [here](https://old.discordjs.dev/#/docs/discord.js/#/typedef/ColorResolvable). (the strings are case-sensitive)');
+					return await replyWithEmbedError(interaction, 'Invalid color input. View the colors [here](https://old.discordjs.dev/#/docs/discord.js/#/typedef/ColorResolvable). (the strings are case-sensitive)');
 				}
 
 
 				if (error.code === 50035) {
-					return await interaction.reply('There was an error saving the embed.');
+					return await replyWithEmbedError(interaction, 'There was an error saving or displaying the embed.');
 				}
+
+				return await replyWithEmbedError(interaction, 'The embed was updated but could not be displayed. Please check the embed configuration and try again.');
 
 			}			}
 
@@ -891,7 +763,7 @@ module.exports = {
 			const serverId = interaction.guild.id;
 
 
-			if (!interaction.member.permissions.has(PermissionsBitField.Flags.ManageGuild)) {
+			if (!hasPermissions(interaction.member.permissions, PermissionsBitField.Flags.ManageGuild)) {
 				return await interaction.reply('Sorry, you do not have permission to run this command.');
 			}
 
@@ -961,7 +833,7 @@ module.exports = {
 			// Get user leveling data
 			const levelingData = await getUserLevelingData(interaction.user.id, interaction.guild.id);
 
-			if (!interaction.member.permissions.has(PermissionsBitField.Flags.ManageGuild)) {
+			if (!hasPermissions(interaction.member.permissions, PermissionsBitField.Flags.ManageGuild)) {
 				return await interaction.reply('Sorry, you do not have permission to run this command.');
 			}
 
@@ -972,168 +844,28 @@ module.exports = {
 			}
 
 
-			let authorText = existingEmbed.authorText;
-			let authorImage = existingEmbed.authorImage;
-
-			const color = existingEmbed.color;
-			let title = existingEmbed.title;
-			let description = existingEmbed.description;
-			let thumbnail = existingEmbed.thumbnail;
-			let image = existingEmbed.image;
-			let footerText = existingEmbed.footerText;
-			let footerImage = existingEmbed.footerImage;
-			let timestamp = existingEmbed.timestamp;
-
-
-
-			if (authorText && !authorText.startsWith(`\\`)) {
-				authorText = authorText.replace('{user}', `<@${interaction.user.id}>`) // Mention the user
-					.replace('{username}', interaction.user.username) // Username of the user
-					.replace('{tag}', interaction.user.tag) // Username or tag of the user (e.g., "username")
-					.replace('{server}', interaction.guild.name)
-					.replace('{server_members}', interaction.guild.memberCount);
-
-				// Add leveling placeholders
-				if (levelingData) {
-					authorText = authorText.replace('{level}', levelingData.level)
-						.replace('{current_xp}', levelingData.currentXp)
-						.replace('{total_xp}', levelingData.totalXp)
-						.replace('{next_level_xp}', levelingData.nextLevelXp)
-						.replace('{rank}', levelingData.rank);
-				}
-			}
-
-
-
-
-
-			if (title && !title.startsWith(`\\`)) {
-				title = title.replace('{user}', `<@${interaction.user.id}>`) // Mention the user
-					.replace('{username}', interaction.user.username) // Username of the user
-					.replace('{tag}', interaction.user.tag) // Username or tag of the user (e.g., "username")
-					.replace('{server}', interaction.guild.name)
-					.replace('{server_members}', interaction.guild.memberCount);
-
-				// Add leveling placeholders
-				if (levelingData) {
-					title = title.replace('{level}', levelingData.level)
-						.replace('{current_xp}', levelingData.currentXp)
-						.replace('{total_xp}', levelingData.totalXp)
-						.replace('{next_level_xp}', levelingData.nextLevelXp)
-						.replace('{rank}', levelingData.rank);
-				}
-			}
-
-
-
-
-			if (description && !description.startsWith(`\\`)) {
-				description = description.replace('{user}', `<@${interaction.user.id}>`) // Mention the user
-					.replace('{username}', interaction.user.username) // Username of the user
-					.replace('{tag}', interaction.user.tag) // Username or tag of the user (e.g., "username")
-					.replace('{server}', interaction.guild.name)
-					.replace('{server_members}', interaction.guild.memberCount);
-
-				// Add leveling placeholders
-				if (levelingData) {
-					description = description.replace('{level}', levelingData.level)
-						.replace('{current_xp}', levelingData.currentXp)
-						.replace('{total_xp}', levelingData.totalXp)
-						.replace('{next_level_xp}', levelingData.nextLevelXp)
-						.replace('{rank}', levelingData.rank);
-				}
-			}
-
-
-			if (footerText && !footerText.startsWith(`\\`)) {
-				footerText = footerText.replace('{user}', `<@${interaction.user.id}>`) // Mention the user
-					.replace('{username}', interaction.user.username) // Username of the user
-					.replace('{tag}', interaction.user.tag) // Username or tag of the user (e.g., "username")
-					.replace('{server}', interaction.guild.name)
-					.replace('{server_members}', interaction.guild.memberCount);
-
-				// Add leveling placeholders
-				if (levelingData) {
-					footerText = footerText.replace('{level}', levelingData.level)
-						.replace('{current_xp}', levelingData.currentXp)
-						.replace('{total_xp}', levelingData.totalXp)
-						.replace('{next_level_xp}', levelingData.nextLevelXp)
-						.replace('{rank}', levelingData.rank);
-				}
-			}
+			const placeholders = levelingData ? {
+				level: levelingData.level,
+				current_xp: levelingData.currentXp,
+				total_xp: levelingData.totalXp,
+				next_level_xp: levelingData.nextLevelXp,
+				rank: levelingData.rank,
+			} : {};
 
 			const botMember = interaction.guild.members.cache.get(interaction.client.user.id);
 
 
 			// builds the embed
 			try {
-				const customEmbed = new EmbedBuilder()
+				const customEmbed = buildStoredEmbed(existingEmbed, {
+					user: interaction.user,
+					guild: interaction.guild,
+					placeholders,
+					skipEscapedText: true,
+					fallbackAuthorName: true,
+				});
 
-
-					.setColor(color)
-					.setTitle(title)
-					.setDescription(description)
-				if (authorImage === "{user_avatar}") {
-					customEmbed.setAuthor({
-						name: authorText || interaction.user.username,
-						iconURL: interaction.user.displayAvatarURL({dynamic: true}),
-					});
-				} else if (authorImage === "{server_avatar}") {
-					customEmbed.setAuthor({
-						name: authorText || interaction.guild.name,
-						iconURL: interaction.guild.iconURL({dynamic: true}),
-					});
-				} else {
-					customEmbed.setAuthor({
-						name: authorText || null,
-						iconURL: authorImage || null,
-					})
-				}
-
-
-				if (thumbnail === "{user_avatar}") {
-					customEmbed.setThumbnail(interaction.user.displayAvatarURL({dynamic: true}));
-				} else if (thumbnail === "{server_avatar}") {
-					customEmbed.setThumbnail(interaction.guild.iconURL({dynamic: true}));
-				} else {
-					customEmbed.setThumbnail(thumbnail)
-				}
-				if (image === "{user_avatar}") {
-					customEmbed.setImage(interaction.user.displayAvatarURL({dynamic: true}));
-				} else if (image === "{server_avatar}") {
-					customEmbed.setImage(interaction.guild.iconURL({dynamic: true}));
-				} else {
-					customEmbed.setImage(image)
-				}
-
-				if (footerImage === "{user_avatar}") {
-					// Replace the placeholder with the actual user avatar URL
-					customEmbed.setFooter({
-						text: footerText || '', // If footerText is provided, use it; otherwise, use an empty string
-						iconURL: interaction.user.displayAvatarURL({dynamic: true}) // This will use the user's avatar URL, dynamic for GIF support
-					});
-				} else if (footerImage === "{server_avatar}") {
-					// Replace the placeholder with the actual user avatar URL
-					customEmbed.setFooter({
-						text: footerText, // If footerText is provided, use it; otherwise, use an empty string
-						iconURL: interaction.guild.iconURL({dynamic: true}) // This will use the user's avatar URL, dynamic for GIF support
-					});
-				} else if (footerImage && isValidImageUrl(footerImage)) {
-					// If the footerImage is a valid image URL, set it as the icon
-					customEmbed.setFooter({
-						text: footerText,
-						iconURL: footerImage
-					});
-				} else {
-					// If no valid footerImage, just set the footer text
-					customEmbed.setFooter({
-						text: footerText
-					});
-				}
-					if (timestamp) customEmbed.setTimestamp();
-
-
-					if (!botMember.permissions.has(PermissionsBitField.Flags.SendMessages)) {
+				if (!hasPermissions(botMember.permissions, PermissionsBitField.Flags.SendMessages)) {
 						return interaction.reply(':warning: I do not have permission to send embeds.');
 
 					}
@@ -1147,14 +879,21 @@ module.exports = {
 		} catch (error) {
 
 			console.log(error)
+
+			if (error.code === 50013) {
+				return await replyWithEmbedError(interaction, 'I do not have permission to send embeds in this channel. Please ensure I have View Channel, Send Messages, and Embed Links permissions.');
+			}
+
 			if (error.code === 'ColorConvert') {
-				return await interaction.reply('Invalid color input. View the colors [here](https://old.discordjs.dev/#/docs/discord.js/main/typedef/ColorResolvable). (the strings are case-sensitive)');
+				return await replyWithEmbedError(interaction, 'Invalid color input. View the colors [here](https://discord.js.org/docs/packages/discord.js/main/ColorResolvable:TypeAlias). (the strings are case-sensitive)');
 			}
 
 
 			if (error.code === 50035) {
-				return await interaction.reply('There was an error saving the embed.');
+				return await replyWithEmbedError(interaction, 'There was an error displaying the embed.');
 			}
+
+			return await replyWithEmbedError(interaction, 'The embed could not be loaded or displayed. Please check the embed configuration and try again.');
 
 		}
 

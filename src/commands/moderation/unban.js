@@ -1,4 +1,5 @@
 const { SlashCommandBuilder, PermissionsBitField } = require('discord.js');
+const { hasPermissions } = require('../../helpers/permissions');
 
 module.exports = {
 	data: new SlashCommandBuilder()
@@ -19,13 +20,13 @@ module.exports = {
 			
 			const value = interaction.options.getString('reason') ?? 'No reason provided';
 
-			if (!interaction.member.permissions.has(PermissionsBitField.Flags.BanMembers)) {
+			if (!hasPermissions(interaction.member.permissions, PermissionsBitField.Flags.BanMembers)) {
 				return interaction.reply({ content: ':x: You do not have permission to unban users.', ephemeral: true });
 				
 			}
 
 			const botMember = interaction.guild.members.cache.get(interaction.client.user.id);
-			if (!botMember.permissions.has(PermissionsBitField.Flags.BanMembers)) {
+			if (!hasPermissions(botMember.permissions, PermissionsBitField.Flags.BanMembers)) {
 				return interaction.reply(':warning: I do not have permission to unban users.');
 				
 			}

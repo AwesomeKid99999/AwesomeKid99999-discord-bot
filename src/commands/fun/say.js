@@ -1,4 +1,5 @@
 const { SlashCommandBuilder, PermissionsBitField, ChannelType } = require("discord.js");
+const { hasPermissions } = require('../../helpers/permissions');
 
 module.exports = {
 	data: new SlashCommandBuilder()
@@ -43,7 +44,7 @@ module.exports = {
 		}
 
 		// Check base perms
-		const userCan = channel.permissionsFor(interaction.member)?.has(userPermsNeeded, true);
+		const userCan = hasPermissions(channel.permissionsFor(interaction.member), userPermsNeeded, true);
 		if (!userCan) {
 			return interaction.reply({
 				content: `You don't have permission to send messages in ${channel}.`,
@@ -52,7 +53,7 @@ module.exports = {
 		}
 
 		const me = interaction.guild.members.me ?? await interaction.guild.members.fetchMe();
-		const botCanBase = channel.permissionsFor(me)?.has(botPermsNeeded, true);
+		const botCanBase = hasPermissions(channel.permissionsFor(me), botPermsNeeded, true);
 		if (!botCanBase) {
 			return interaction.reply({
 				content: `I don't have the required permissions to send messages in ${channel}.`,
@@ -61,10 +62,16 @@ module.exports = {
 		}
 
 		// Silent TTS fallback: only use TTS if BOTH user and bot can do it
-		const userCanTTS = channel.permissionsFor(interaction.member)
-			?.has(PermissionsBitField.Flags.SendTTSMessages, true);
-		const botCanTTS = channel.permissionsFor(me)
-			?.has(PermissionsBitField.Flags.SendTTSMessages, true);
+		const userCanTTS = hasPermissions(
+			channel.permissionsFor(interaction.member),
+			PermissionsBitField.Flags.SendTTSMessages,
+			true,
+		);
+		const botCanTTS = hasPermissions(
+			channel.permissionsFor(me),
+			PermissionsBitField.Flags.SendTTSMessages,
+			true,
+		);
 		const useTTS = ttsRequested && userCanTTS && botCanTTS;
 
 		try {

@@ -94,6 +94,7 @@ Invite this bot to your server [here](https://discord.com/oauth2/authorize?clien
    OWNER_WEBSITE="your-website-goes-here" # optional
    GITHUB_REPOSITORY="your-github-repository-goes-here" # optional
    DASHBOARD=""
+   BUG_REPORT_CHANNEL_ID="your-bug-report-channel-id-goes-here" # optional
    DATABASE_HOST="localhost" # or your remote host
    DATABASE_PORT="3306" # or your remote host's port
    DATABASE_NAME="database"

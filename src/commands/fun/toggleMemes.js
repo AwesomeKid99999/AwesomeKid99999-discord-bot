@@ -1,4 +1,5 @@
 const { SlashCommandBuilder, PermissionsBitField } = require('discord.js');
+const { hasPermissions } = require('../../helpers/permissions');
 const { Guild } = require('../../models');
 
 module.exports = {
@@ -11,17 +12,14 @@ module.exports = {
 			.setDescription('Set to true to enable, false/empty to disable')),
 	category: 'fun',
 	async execute(interaction) {
-		if (!interaction.member.permissions.has(PermissionsBitField.Flags.ManageGuild)) {
+		if (!hasPermissions(interaction.member.permissions, PermissionsBitField.Flags.ManageGuild)) {
 			return interaction.reply({ content: 'You do not have permission to run this command.', ephemeral: true });
 		}
 
 		const serverId = interaction.guild.id;
 		const enabled = interaction.options.getBoolean('enabled');
 
-		let guild = await Guild.findOne({ where: { serverId } });
-		if (!guild) {
-			guild = await Guild.create({ serverId });
-		}
+		const [guild] = await Guild.findOrCreate({ where: { serverId } });
 
 		await guild.update({ memesEnabled: enabled });
 
